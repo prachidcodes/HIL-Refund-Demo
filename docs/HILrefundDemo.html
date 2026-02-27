@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HITL Flight Refund Simulator</title>
+
+<style>
+body{
+  font-family:Segoe UI, Arial;
+  background:#f8fafc;
+  padding:30px;
+  display:flex;
+  justify-content:center;
+  color:#1e293b;
+}
+
+.wrapper{
+  display:flex;
+  gap:30px;
+  width:1100px;
+}
+
+.panel{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.05);
+  flex:1;
+}
+
+h2{
+  text-align:center;
+  color:#2563eb;
+  margin-bottom:20px;
+}
+
+.step{
+  border:1px solid #e2e8f0;
+  padding:14px;
+  margin-top:14px;
+  border-radius:8px;
+  background:#f8fafc;
+}
+
+.field{
+  margin-bottom:18px;
+}
+
+button{
+  padding:8px 16px;
+  background:#2563eb;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+input, select{
+  width:100%;
+  padding:8px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  margin-top:6px;
+}
+
+.hidden{
+  display:none;
+}
+
+.highlight{
+  color:#2563eb;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<!-- USER VIEW -->
+<div class="panel">
+<h2>User Portal</h2>
+
+<div class="step">
+<div class="field">
+<label>Flight Route</label>
+<select id="route">
+<option>Mumbai → Delhi</option>
+<option>Mumbai → London</option>
+<option>Mumbai → Dubai</option>
+</select>
+</div>
+
+<div class="field">
+<label>Refund Amount (₹)</label>
+<input id="amount" type="number" placeholder="Enter amount">
+</div>
+
+<div class="field">
+<label>Reason</label>
+<select id="reason">
+<option>Medical Emergency</option>
+<option>Flight Cancellation</option>
+<option>Personal Change of Plan</option>
+</select>
+</div>
+
+<button onclick="start()">Submit Refund Request</button>
+</div>
+
+<div id="userFinal" class="step hidden">
+<b>Final System Response</b><br><br>
+<span id="userMsg"></span>
+</div>
+</div>
+
+<!-- BACKEND VIEW -->
+<div class="panel">
+<h2>AI + Orchestrator Workflow</h2>
+
+<div id="step1" class="step hidden">
+1️⃣ Request received by AI agent
+</div>
+
+<div id="step2" class="step hidden">
+2️⃣ Agent reasoning:<br>
+Refund for <span id="routeShow" class="highlight"></span><br>
+Amount: ₹<span id="amtShow" class="highlight"></span><br>
+Reason: <span id="reasonShow" class="highlight"></span><br><br>
+Plan: Execute refund_ticket tool.
+</div>
+
+<div id="step3" class="step hidden">
+3️⃣ Orchestrator intercepts plan before execution
+</div>
+
+<div id="step4" class="step hidden">
+4️⃣ Deterministic Rule Check:<br>
+If amount > ₹5000 → Human approval required<br>
+Result: <span id="ruleResult" class="highlight"></span>
+</div>
+
+<div id="step5" class="step hidden">
+5️⃣ Execution paused — awaiting human approval
+</div>
+
+<div id="step6" class="step hidden">
+6️⃣ Human Operator Decision<br><br>
+<button onclick="approve()">Approve</button>
+<button onclick="deny()">Reject</button>
+</div>
+
+<div id="stepResume" class="step hidden">
+7️⃣ Orchestrator resumes execution after human signal
+</div>
+
+<div id="step7" class="step hidden">
+8️⃣ Tool executed → refund_ticket completed successfully
+</div>
+
+</div>
+</div>
+
+<script>
+
+let amountVal=0;
+let routeVal="";
+let reasonVal="";
+
+function start(){
+
+resetSteps();
+
+routeVal=document.getElementById("route").value;
+amountVal=parseInt(document.getElementById("amount").value);
+reasonVal=document.getElementById("reason").value;
+
+if(!amountVal){
+alert("Enter amount");
+return;
+}
+
+document.getElementById("routeShow").innerText=routeVal;
+document.getElementById("amtShow").innerText=amountVal;
+document.getElementById("reasonShow").innerText=reasonVal;
+
+show("step1");
+show("step2");
+show("step3");
+show("step4");
+
+if(amountVal>5000){
+document.getElementById("ruleResult").innerText="High-risk → Human approval required";
+show("step5");
+show("step6");
+}else{
+document.getElementById("ruleResult").innerText="Low-risk → Auto approved";
+resumeExecution(true);
+}
+}
+
+function approve(){
+document.getElementById("step6").innerHTML="6️⃣ Human APPROVED the request";
+resumeExecution(true);
+}
+
+function deny(){
+document.getElementById("step6").innerHTML="6️⃣ Human REJECTED the request";
+resumeExecution(false);
+}
+
+function resumeExecution(success){
+
+show("stepResume");
+
+setTimeout(function(){
+
+if(success){
+show("step7");
+document.getElementById("userFinal").classList.remove("hidden");
+document.getElementById("userMsg").innerText=
+"Refund approved and processed successfully.";
+}else{
+document.getElementById("userFinal").classList.remove("hidden");
+document.getElementById("userMsg").innerText=
+"Refund rejected after human review.";
+}
+
+},800);
+}
+
+function show(id){
+document.getElementById(id).classList.remove("hidden");
+}
+
+function resetSteps(){
+let steps=["step1","step2","step3","step4","step5","step6","stepResume","step7"];
+steps.forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+document.getElementById("userFinal").classList.add("hidden");
+}
+
+</script>
+</body>
+</html>
